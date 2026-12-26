@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>නිවාඩු අනුමැතිය — ශ්‍රී ඥානෝදය දහම් පාසල</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: {
+        temple: { 50:'#FDF6F5',100:'#FBEAE8',600:'#8E2920',700:'#721E17',800:'#5C1712',900:'#43100C' },
+        saffron: { 50:'#FFFBEB',100:'#FEF3C7',400:'#FBBF24',500:'#D97706',600:'#B45309',700:'#92400E' },
+        ivory: '#FBF9F4'
+      } } }
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen antialiased">
+  <div id="print-area" class="hidden"></div>
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <header class="lg:hidden sticky top-0 z-40 bg-temple-800 text-white px-4 py-3 flex items-center justify-between shadow-md no-print">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/emblem.jpg" alt="Logo" class="w-8 h-8 rounded-full bg-ivory p-0.5 object-cover" />
+        <div class="text-sm font-bold">ශ්‍රී ඥානෝදය දහම් පාසල</div>
+      </div>
+      <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg hover:bg-white/10"><i data-lucide="menu" class="w-5 h-5"></i></button>
+    </header>
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden no-print"></div>
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-[#EDE7DA] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
+      <div class="p-4 border-b border-[#EDE7DA] bg-gradient-to-br from-temple-800 to-temple-700 text-white flex items-center gap-3">
+        <img src="assets/emblem.jpg" alt="Logo" class="w-11 h-11 rounded-full bg-ivory p-0.5 ring-2 ring-saffron-400/70 object-cover" />
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold truncate">ශ්‍රී ඥානෝදය</h2>
+          <p class="text-[11px] text-saffron-200 truncate">දහම් පාසල — ගුරු පද්ධතිය</p>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+      <div class="p-3 border-t border-[#EDE7DA] bg-ivory/60">
+        <div class="flex items-center gap-2.5 mb-2.5 px-1">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-temple-100 text-temple-800 flex items-center justify-center font-bold text-xs"></div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebar-user-name" class="text-xs font-bold text-slate-800 truncate"></div>
+            <div id="sidebar-user-role" class="text-[10px] text-saffron-700 font-semibold truncate"></div>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> පිටවන්න (Logout)
+        </button>
+      </div>
+    </aside>
+    <main class="flex-1 min-w-0 flex flex-col">
+      <div class="hidden lg:flex items-center justify-between px-6 py-3.5 bg-white/80 border-b border-[#EDE7DA] sticky top-0 z-30 no-print">
+        <div>
+          <h1 id="page-title" class="text-lg font-bold text-temple-900"></h1>
+          <p id="page-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div id="live-time" class="text-sm font-bold text-temple-800 tabular-nums">--:--:--</div>
+            <div id="live-date" class="text-[11px] text-slate-500"></div>
+          </div>
+          <a href="scanner.html" class="px-3.5 py-2 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4"></i> QR ස්කෑන්
+          </a>
+        </div>
+      </div>
+      <div class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <form id="l-form" class="card-soft rounded-2xl p-5 lg:col-span-4 space-y-3 h-fit">
+    <h3 class="text-sm font-bold text-temple-900">නව නිවාඩු ඉල්ලීමක්</h3>
+    <select id="l-teacher" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"></select>
+    <div class="grid grid-cols-2 gap-2">
+      <input id="l-from" type="date" required class="px-2 py-2 text-xs border rounded-xl" />
+      <input id="l-to" type="date" required class="px-2 py-2 text-xs border rounded-xl" />
+    </div>
+    <select id="l-type" class="w-full px-3 py-2 text-sm border rounded-xl bg-white"><option>පෞද්ගලික නිවාඩු (Casual)</option><option>අසනීප නිවාඩු (Medical)</option><option>විශේෂ නිවාඩු (Special)</option></select>
+    <textarea id="l-reason" required placeholder="හේතුව..." class="w-full px-3 py-2 text-sm border rounded-xl"></textarea>
+    <button type="submit" class="w-full py-2.5 bg-temple-700 text-white rounded-xl text-sm font-semibold">ඉල්ලීම යවන්න</button>
+  </form>
+  <div id="l-list" class="lg:col-span-8 space-y-3"></div>
+</div>
+
+      </div>
+    </main>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+const user = window.AppUI.initShell('leave', 'නිවාඩු අනුමැතිය', 'අංශ ප්‍රධාන නිර්දේශය → උප ප්‍රධාන අනුමැතිය → ප්‍රධානාචාර්ය අනුමැතිය');
+let db = window.AppDB.load();
+document.getElementById('l-teacher').innerHTML = db.teachers.map(t=>`<option value="${t.id}">${window.AppDB.esc(t.name)} (${t.id})</option>`).join('');
+function render() {
+  document.getElementById('l-list').innerHTML = [...db.leaves].reverse().map(l => {
+    const t = db.teachers.find(x=>x.id===l.teacherId);
+    const canS = l.status==='pending_section' && (user.role==='sectionhead' || user.role==='principal');
+    const canV = l.status==='pending_vp' && (user.role==='vp' || user.role==='principal');
+    const canP = l.status==='pending_principal' && user.role==='principal';
+    return `<div class="card-soft rounded-2xl p-4 space-y-2">
+      <div class="flex justify-between gap-2"><div class="text-sm font-bold">${t?window.AppDB.esc(t.name):l.teacherId} • ${l.from}</div>${window.AppUI.leaveBadge(l.status)}</div>
+      <div class="text-xs text-slate-600">${window.AppDB.esc(l.type)} — ${window.AppDB.esc(l.reason)}</div>
+      <div class="grid grid-cols-3 gap-2 text-[11px]">
+        <div class="p-2 rounded bg-ivory"><strong>1. අංශ ප්‍රධාන</strong><div>${l.sectionNote||'අපේක්ෂිතයි'}</div></div>
+        <div class="p-2 rounded bg-ivory"><strong>2. උප ප්‍රධාන</strong><div>${l.vpNote||'අපේක්ෂිතයි'}</div></div>
+        <div class="p-2 rounded bg-ivory"><strong>3. ප්‍රධානාචාර්ය</strong><div>${l.principalNote||'අපේක්ෂිතයි'}</div></div>
+      </div>
+      ${(canS||canV||canP) ? `<div class="flex justify-end gap-2 pt-2"><button data-rej="${l.id}" class="px-3 py-1 border border-rose-200 text-rose-700 rounded-lg text-xs">ප්‍රතික්ෂේප</button><button data-app="${l.id}" class="px-3 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold">අනුමත / ඉදිරියට</button></div>`:''}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-app]').forEach(b => b.onclick = () => {
+    const it = db.leaves.find(x=>x.id===b.dataset.app);
+    if (it.status==='pending_section') { it.status='pending_vp'; it.sectionNote='නිර්දේශිතයි ('+user.name+')'; }
+    else if (it.status==='pending_vp') { it.status='pending_principal'; it.vpNote='අනුමතයි ('+user.name+')'; }
+    else if (it.status==='pending_principal') { it.status='approved'; it.principalNote='අවසන් අනුමැතිය ('+user.name+')'; }
+    window.AppDB.save(db); render(); window.AppUI.toast('යාවත්කාලීන කරන ලදී.');
+  });
+  document.querySelectorAll('[data-rej]').forEach(b => b.onclick = () => {
+    const it = db.leaves.find(x=>x.id===b.dataset.rej); it.status='rejected';
+    window.AppDB.save(db); render(); window.AppUI.toast('ප්‍රතික්ෂේප කරන ලදී.', 'info');
+  });
+}
+document.getElementById('l-form').onsubmit = (e) => {
+  e.preventDefault();
+  db.leaves.push({ id:'L-'+Date.now().toString().slice(-4), teacherId: document.getElementById('l-teacher').value, from: document.getElementById('l-from').value, to: document.getElementById('l-to').value, type: document.getElementById('l-type').value, reason: document.getElementById('l-reason').value, status:'pending_section', sectionNote:'', vpNote:'', principalNote:'' });
+  window.AppDB.save(db); e.target.reset(); render(); window.AppUI.toast('නිවාඩු ඉල්ලීම යොමු කරන ලදී.');
+};
+render();
+</script>
+</body>
+</html>

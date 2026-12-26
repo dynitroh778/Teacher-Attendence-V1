@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR ස්කෑනරය — ශ්‍රී ඥානෝදය දහම් පාසල</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: {
+        temple: { 50:'#FDF6F5',100:'#FBEAE8',600:'#8E2920',700:'#721E17',800:'#5C1712',900:'#43100C' },
+        saffron: { 50:'#FFFBEB',100:'#FEF3C7',400:'#FBBF24',500:'#D97706',600:'#B45309',700:'#92400E' },
+        ivory: '#FBF9F4'
+      } } }
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen antialiased">
+  <div id="print-area" class="hidden"></div>
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <header class="lg:hidden sticky top-0 z-40 bg-temple-800 text-white px-4 py-3 flex items-center justify-between shadow-md no-print">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/emblem.jpg" alt="Logo" class="w-8 h-8 rounded-full bg-ivory p-0.5 object-cover" />
+        <div class="text-sm font-bold">ශ්‍රී ඥානෝදය දහම් පාසල</div>
+      </div>
+      <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg hover:bg-white/10"><i data-lucide="menu" class="w-5 h-5"></i></button>
+    </header>
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden no-print"></div>
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-[#EDE7DA] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
+      <div class="p-4 border-b border-[#EDE7DA] bg-gradient-to-br from-temple-800 to-temple-700 text-white flex items-center gap-3">
+        <img src="assets/emblem.jpg" alt="Logo" class="w-11 h-11 rounded-full bg-ivory p-0.5 ring-2 ring-saffron-400/70 object-cover" />
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold truncate">ශ්‍රී ඥානෝදය</h2>
+          <p class="text-[11px] text-saffron-200 truncate">දහම් පාසල — ගුරු පද්ධතිය</p>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+      <div class="p-3 border-t border-[#EDE7DA] bg-ivory/60">
+        <div class="flex items-center gap-2.5 mb-2.5 px-1">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-temple-100 text-temple-800 flex items-center justify-center font-bold text-xs"></div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebar-user-name" class="text-xs font-bold text-slate-800 truncate"></div>
+            <div id="sidebar-user-role" class="text-[10px] text-saffron-700 font-semibold truncate"></div>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> පිටවන්න (Logout)
+        </button>
+      </div>
+    </aside>
+    <main class="flex-1 min-w-0 flex flex-col">
+      <div class="hidden lg:flex items-center justify-between px-6 py-3.5 bg-white/80 border-b border-[#EDE7DA] sticky top-0 z-30 no-print">
+        <div>
+          <h1 id="page-title" class="text-lg font-bold text-temple-900"></h1>
+          <p id="page-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div id="live-time" class="text-sm font-bold text-temple-800 tabular-nums">--:--:--</div>
+            <div id="live-date" class="text-[11px] text-slate-500"></div>
+          </div>
+          <a href="scanner.html" class="px-3.5 py-2 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4"></i> QR ස්කෑන්
+          </a>
+        </div>
+      </div>
+      <div class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="card-soft rounded-2xl p-5 lg:col-span-7 space-y-4">
+    <div id="qr-reader" class="rounded-2xl border-2 border-dashed border-saffron-300 bg-ivory min-h-[240px]"></div>
+    <div class="flex gap-2">
+      <button id="start-btn" class="flex-1 py-2.5 bg-temple-700 text-white rounded-xl text-sm font-semibold">කැමරාව ආරම්භ කරන්න</button>
+      <button id="stop-btn" class="hidden py-2.5 px-4 border rounded-xl text-sm font-semibold">නවත්වන්න</button>
+    </div>
+    <div class="flex gap-2 pt-2 border-t">
+      <input id="manual-id" placeholder="ID අංකය (උදා: T-001)" class="flex-1 px-3 py-2 border rounded-xl text-sm uppercase" />
+      <button id="manual-btn" class="px-4 py-2 bg-saffron-600 text-white rounded-xl text-sm font-semibold">සටහන් කරන්න</button>
+    </div>
+  </div>
+  <div class="card-soft rounded-2xl p-5 lg:col-span-5 space-y-3">
+    <div class="p-4 rounded-xl bg-temple-800 text-white text-center">
+      <div class="text-[11px] text-saffron-200">පද්ධති වේලාව</div>
+      <div id="scanner-clock" class="text-3xl font-bold tabular-nums">--:--:--</div>
+      <div id="scanner-date" class="text-xs text-saffron-100"></div>
+    </div>
+    <h4 class="text-xs font-bold uppercase text-slate-500">අද සටහන් වූ පැමිණීම්</h4>
+    <div id="today-log" class="space-y-2"></div>
+  </div>
+</div>
+
+      </div>
+    </main>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+window.AppUI.initShell('scanner', 'QR ස්කෑනරය', 'කැමරාවෙන් හෝ අතින් පැමිණීම සහ පිටවීම සටහන් කරන්න');
+let db = window.AppDB.load();
+let scanner = null;
+function renderLog() {
+  const logs = db.attendance.filter(a => a.date === window.AppDB.todayISO()).reverse();
+  document.getElementById('today-log').innerHTML = logs.length ? logs.map(r => {
+    const t = db.teachers.find(x => x.id === r.teacherId);
+    return `<div class="p-3 rounded-xl bg-ivory border border-[#EDE7DA] flex justify-between text-xs"><span class="font-bold">${t?window.AppDB.esc(t.name):r.teacherId}</span><span class="tabular-nums text-emerald-700">In: ${r.checkIn||'—'} | Out: ${r.checkOut||'—'}</span></div>`;
+  }).join('') : '<p class="text-xs text-slate-500">අද දින තවමත් සටහන් නොමැත.</p>';
+}
+function record(raw) {
+  const id = String(raw||'').trim().toUpperCase();
+  const t = db.teachers.find(x => x.id === id);
+  if (!t) return window.AppUI.toast('හඳුනා නොගත් ID: ' + id, 'error');
+  const d = window.AppDB.todayISO(), time = window.AppDB.nowHHMM();
+  let rec = db.attendance.find(a => a.teacherId === id && a.date === d);
+  if (!rec) { db.attendance.push({ id: 'A'+Date.now(), teacherId: id, date: d, checkIn: time, checkOut: '' }); window.AppUI.toast(`${t.name} පැමිණීම සටහන් විය (${time})`); }
+  else if (!rec.checkOut) { rec.checkOut = time; window.AppUI.toast(`${t.name} පිටවීම සටහන් විය (${time})`); }
+  else window.AppUI.toast(`${t.name} අද දින සම්පූර්ණ කර ඇත.`, 'info');
+  window.AppDB.save(db); renderLog();
+}
+document.getElementById('manual-btn').onclick = () => { record(document.getElementById('manual-id').value); document.getElementById('manual-id').value = ''; };
+document.getElementById('start-btn').onclick = async () => {
+  try {
+    scanner = new Html5Qrcode('qr-reader');
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, txt => record(txt), () => {});
+    document.getElementById('start-btn').classList.add('hidden');
+    document.getElementById('stop-btn').classList.remove('hidden');
+  } catch (e) { window.AppUI.toast('කැමරාවට ප්‍රවේශ විය නොහැක.', 'error'); }
+};
+document.getElementById('stop-btn').onclick = async () => {
+  if (scanner) await scanner.stop();
+  document.getElementById('start-btn').classList.remove('hidden');
+  document.getElementById('stop-btn').classList.add('hidden');
+};
+renderLog();
+</script>
+</body>
+</html>

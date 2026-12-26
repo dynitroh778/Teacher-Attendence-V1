@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ගුරු මණ්ඩලය & QR — ශ්‍රී ඥානෝදය දහම් පාසල</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: {
+        temple: { 50:'#FDF6F5',100:'#FBEAE8',600:'#8E2920',700:'#721E17',800:'#5C1712',900:'#43100C' },
+        saffron: { 50:'#FFFBEB',100:'#FEF3C7',400:'#FBBF24',500:'#D97706',600:'#B45309',700:'#92400E' },
+        ivory: '#FBF9F4'
+      } } }
+    };
+  </script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen antialiased">
+  <div id="print-area" class="hidden"></div>
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <header class="lg:hidden sticky top-0 z-40 bg-temple-800 text-white px-4 py-3 flex items-center justify-between shadow-md no-print">
+      <div class="flex items-center gap-2.5">
+        <img src="assets/emblem.jpg" alt="Logo" class="w-8 h-8 rounded-full bg-ivory p-0.5 object-cover" />
+        <div class="text-sm font-bold">ශ්‍රී ඥානෝදය දහම් පාසල</div>
+      </div>
+      <button id="mobile-menu-btn" type="button" class="p-2 rounded-lg hover:bg-white/10"><i data-lucide="menu" class="w-5 h-5"></i></button>
+    </header>
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden no-print"></div>
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-white border-r border-[#EDE7DA] flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 no-print">
+      <div class="p-4 border-b border-[#EDE7DA] bg-gradient-to-br from-temple-800 to-temple-700 text-white flex items-center gap-3">
+        <img src="assets/emblem.jpg" alt="Logo" class="w-11 h-11 rounded-full bg-ivory p-0.5 ring-2 ring-saffron-400/70 object-cover" />
+        <div class="min-w-0">
+          <h2 class="text-sm font-bold truncate">ශ්‍රී ඥානෝදය</h2>
+          <p class="text-[11px] text-saffron-200 truncate">දහම් පාසල — ගුරු පද්ධතිය</p>
+        </div>
+      </div>
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto p-3 space-y-1"></nav>
+      <div class="p-3 border-t border-[#EDE7DA] bg-ivory/60">
+        <div class="flex items-center gap-2.5 mb-2.5 px-1">
+          <div id="sidebar-avatar" class="w-9 h-9 rounded-full bg-temple-100 text-temple-800 flex items-center justify-center font-bold text-xs"></div>
+          <div class="min-w-0 flex-1">
+            <div id="sidebar-user-name" class="text-xs font-bold text-slate-800 truncate"></div>
+            <div id="sidebar-user-role" class="text-[10px] text-saffron-700 font-semibold truncate"></div>
+          </div>
+        </div>
+        <button id="logout-btn" type="button" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 text-xs font-semibold">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> පිටවන්න (Logout)
+        </button>
+      </div>
+    </aside>
+    <main class="flex-1 min-w-0 flex flex-col">
+      <div class="hidden lg:flex items-center justify-between px-6 py-3.5 bg-white/80 border-b border-[#EDE7DA] sticky top-0 z-30 no-print">
+        <div>
+          <h1 id="page-title" class="text-lg font-bold text-temple-900"></h1>
+          <p id="page-subtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div id="live-time" class="text-sm font-bold text-temple-800 tabular-nums">--:--:--</div>
+            <div id="live-date" class="text-[11px] text-slate-500"></div>
+          </div>
+          <a href="scanner.html" class="px-3.5 py-2 rounded-xl bg-saffron-500 hover:bg-saffron-600 text-white text-xs font-semibold flex items-center gap-1.5">
+            <i data-lucide="qr-code" class="w-4 h-4"></i> QR ස්කෑන්
+          </a>
+        </div>
+      </div>
+      <div class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+<div class="card-soft rounded-2xl p-4 flex flex-col sm:flex-row justify-between gap-3">
+  <input id="search-input" type="text" placeholder="නම, ID හෝ අංශය සොයන්න..." class="flex-1 max-w-md px-3 py-2 text-sm rounded-xl border border-slate-200 outline-none" />
+  <button id="add-btn" class="px-4 py-2 rounded-xl bg-temple-700 hover:bg-temple-800 text-white text-sm font-semibold">+ නව ගුරුවරයෙකු එක් කරන්න</button>
+</div>
+<div class="card-soft rounded-2xl overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-xs sm:text-sm text-left">
+      <thead class="bg-ivory border-b border-[#EDE7DA]"><tr><th class="p-3">ID</th><th class="p-3">නම &amp; අංශය</th><th class="p-3">උපන් දිනය</th><th class="p-3">පත්වීම් දිනය</th><th class="p-3">දුරකථනය</th><th class="p-3 text-right">QR / ක්‍රියා</th></tr></thead>
+      <tbody id="tbody" class="divide-y divide-slate-100"></tbody>
+    </table>
+  </div>
+</div>
+<div id="t-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <form id="t-form" class="bg-white rounded-2xl p-5 max-w-md w-full space-y-3">
+    <h3 class="text-sm font-bold text-temple-900">ගුරු දත්ත ඇතුළත් කරන්න</h3>
+    <input id="t-orig" type="hidden" />
+    <div class="grid grid-cols-2 gap-2">
+      <input id="t-id" required placeholder="ID (T-007)" class="px-3 py-2 text-sm border rounded-xl uppercase" />
+      <select id="t-sec" class="px-3 py-2 text-sm border rounded-xl bg-white"><option>ප්‍රාථමික අංශය</option><option>කනිෂ්ඨ අංශය</option><option>ජ්‍යෙෂ්ඨ අංශය</option><option>ධර්මාචාර්ය අංශය</option></select>
+    </div>
+    <input id="t-name" required placeholder="සම්පූර්ණ නම" class="w-full px-3 py-2 text-sm border rounded-xl" />
+    <div class="grid grid-cols-2 gap-2">
+      <div><label class="text-[10px] text-slate-500">උපන් දිනය</label><input id="t-dob" type="date" required class="w-full px-2 py-2 text-xs border rounded-xl" /></div>
+      <div><label class="text-[10px] text-slate-500">පත්වීම් දිනය</label><input id="t-appt" type="date" required class="w-full px-2 py-2 text-xs border rounded-xl" /></div>
+    </div>
+    <input id="t-phone" required placeholder="දුරකථන අංකය" class="w-full px-3 py-2 text-sm border rounded-xl" />
+    <textarea id="t-addr" required placeholder="ලිපිනය" class="w-full px-3 py-2 text-sm border rounded-xl"></textarea>
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="document.getElementById('t-modal').classList.add('hidden')" class="px-3 py-1.5 border rounded-xl text-xs">අවලංගු</button>
+      <button type="submit" class="px-4 py-1.5 bg-temple-700 text-white rounded-xl text-xs font-semibold">සුරකින්න</button>
+    </div>
+  </form>
+</div>
+<div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl p-5 max-w-xs w-full text-center space-y-3">
+    <div id="qr-card" class="border-2 border-temple-700 rounded-xl overflow-hidden">
+      <div class="bg-temple-800 text-white p-3 text-xs font-bold">ශ්‍රී ඥානෝදය දහම් පාසල</div>
+      <div class="p-4 space-y-2">
+        <div id="qr-box" class="inline-block p-2 border rounded-lg"></div>
+        <div id="qr-name" class="text-sm font-bold"></div>
+        <div id="qr-id" class="text-xs font-bold text-temple-800"></div>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+      <button id="dl-qr" class="py-2 bg-saffron-600 text-white rounded-xl text-xs font-semibold">PNG බාගත</button>
+      <button id="pr-qr" class="py-2 bg-temple-700 text-white rounded-xl text-xs font-semibold">මුද්‍රණය</button>
+    </div>
+    <button onclick="document.getElementById('qr-modal').classList.add('hidden')" class="text-xs text-slate-500">වසන්න</button>
+  </div>
+</div>
+
+      </div>
+    </main>
+  </div>
+  <script src="js/data.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/layout.js"></script>
+  <script>
+window.AppUI.initShell('teachers', 'ගුරු මණ්ඩලය & QR', 'ගුරු දත්ත කළමනාකරණය, QR බාගත කිරීම සහ මුද්‍රණය');
+let db = window.AppDB.load();
+let activeT = null;
+function render() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const list = db.teachers.filter(t => t.name.toLowerCase().includes(q) || t.id.toLowerCase().includes(q) || t.section.toLowerCase().includes(q));
+  document.getElementById('tbody').innerHTML = list.map(t => `
+    <tr>
+      <td class="p-3 font-bold text-temple-800">${window.AppDB.esc(t.id)}</td>
+      <td class="p-3"><div class="font-semibold">${window.AppDB.esc(t.name)}</div><div class="text-[11px] text-slate-500">${window.AppDB.esc(t.section)} • ${window.AppDB.esc(t.address)}</div></td>
+      <td class="p-3">${window.AppDB.esc(t.dob)}</td>
+      <td class="p-3">${window.AppDB.esc(t.appointmentDate)}</td>
+      <td class="p-3">${window.AppDB.esc(t.phone)}</td>
+      <td class="p-3 text-right whitespace-nowrap">
+        <button data-qr="${window.AppDB.esc(t.id)}" class="px-2 py-1 bg-saffron-100 text-temple-800 rounded-lg text-xs font-bold mr-1">QR</button>
+        <button data-del="${window.AppDB.esc(t.id)}" class="px-2 py-1 bg-rose-50 text-rose-700 rounded-lg text-xs">මකන්න</button>
+      </td>
+    </tr>`).join('');
+  document.querySelectorAll('[data-qr]').forEach(b => b.onclick = () => openQR(b.dataset.qr));
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    db.teachers = db.teachers.filter(x => x.id !== b.dataset.del);
+    window.AppDB.save(db); render(); window.AppUI.toast('ඉවත් කරන ලදී.', 'info');
+  });
+}
+function openQR(id) {
+  const t = db.teachers.find(x => x.id === id);
+  if (!t) return; activeT = t;
+  document.getElementById('qr-name').textContent = t.name;
+  document.getElementById('qr-id').textContent = t.id + ' • ' + t.section;
+  const box = document.getElementById('qr-box'); box.innerHTML = '';
+  new QRCode(box, { text: t.id, width: 150, height: 150, colorDark: '#43100C', colorLight: '#FFFFFF' });
+  document.getElementById('qr-modal').classList.remove('hidden');
+}
+document.getElementById('dl-qr').onclick = () => {
+  const c = document.querySelector('#qr-box canvas') || document.querySelector('#qr-box img');
+  if (!c || !activeT) return;
+  const out = document.createElement('canvas'); out.width = 400; out.height = 480;
+  const ctx = out.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0,0,400,480);
+  ctx.fillStyle = '#721E17'; ctx.fillRect(0,0,400,80); ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('ශ්‍රී ඥානෝදය දහම් පාසල', 200, 48);
+  ctx.drawImage(c, 75, 110, 250, 250);
+  ctx.fillStyle = '#111'; ctx.font = 'bold 20px sans-serif'; ctx.fillText(activeT.name, 200, 405);
+  ctx.fillStyle = '#721E17'; ctx.font = 'bold 16px sans-serif'; ctx.fillText('ID: ' + activeT.id, 200, 440);
+  const a = document.createElement('a'); a.download = 'QR_' + activeT.id + '.png'; a.href = out.toDataURL('image/png'); a.click();
+};
+document.getElementById('pr-qr').onclick = () => {
+  const pa = document.getElementById('print-area'); pa.innerHTML = document.getElementById('qr-card').outerHTML;
+  pa.classList.remove('hidden'); window.print(); pa.classList.add('hidden');
+};
+document.getElementById('add-btn').onclick = () => { document.getElementById('t-form').reset(); document.getElementById('t-modal').classList.remove('hidden'); };
+document.getElementById('t-form').onsubmit = (e) => {
+  e.preventDefault();
+  const id = document.getElementById('t-id').value.trim().toUpperCase();
+  if (db.teachers.some(x => x.id === id)) { window.AppUI.toast('ID අංකය දැනටමත් පවතී!', 'error'); return; }
+  db.teachers.push({ id, section: document.getElementById('t-sec').value, name: document.getElementById('t-name').value.trim(), dob: document.getElementById('t-dob').value, appointmentDate: document.getElementById('t-appt').value, phone: document.getElementById('t-phone').value.trim(), address: document.getElementById('t-addr').value.trim() });
+  window.AppDB.save(db); document.getElementById('t-modal').classList.add('hidden'); render(); openQR(id);
+};
+document.getElementById('search-input').oninput = render;
+render();
+</script>
+</body>
+</html>
